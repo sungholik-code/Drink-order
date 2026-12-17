@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>飲品訂購表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#edf3ec; --card:#ffffff; --ink:#17231a; --muted:#5c6b5f;
+--line:#d8e2d6; --brand:#177245; --brand-ink:#ffffff; --brand-soft:#dcf2df;
+--accent:#e8890c; --warn-bg:#fff3d6; --warn-ink:#7a5200; --ok:#177245;
+--sel-bg:#eef8ee; --chip:#ffffff; --input:#ffffff; --shadow:0 2px 10px rgba(23,60,35,.08);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#101612; --card:#1a221c; --ink:#e8f0e9; --muted:#9db3a2;
+--line:#2c3a2f; --brand:#2ea862; --brand-ink:#08130c; --brand-soft:#1e3a28;
+--accent:#f2a33c; --warn-bg:#3a2f14; --warn-ink:#ffd98a; --ok:#4cc47e;
+--sel-bg:#1d2f22; --chip:#1a221c; --input:#141b16; --shadow:none;
+}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0; background:var(--bg); color:var(--ink);
+font-family:"Noto Sans TC",-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
+padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+main{max-width:980px;margin:0 auto;padding:18px 14px 8px}
+h1{font-size:28px;line-height:1.25;margin:4px 0 8px;font-weight:900}
+.lede{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.65}
+.lede b{color:var(--ink)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:18px;font-weight:900}
+.step.n{
+flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--brand-ink);
+display:grid;place-items:center;font-size:15px;font-weight:900;
+}
+.fields{display:grid;grid-template-columns:1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:14px;font-weight:700}
+label.opt{color:var(--muted);font-weight:500}
+input[type=text],textarea{
+width:100%;min-height:48px;padding:11px 12px;font:inherit;font-size:16px;color:var(--ink);
+background:var(--input);border:1.5px solid var(--line);border-radius:12px;outline:none;
+}
+textarea{min-height:0;resize:vertical;line-height:1.6}
+input:focus,textarea:focus{border-color:var(--brand)}
+input.invalid{border-color:#d64545}
+.search-wrap{position:relative;margin-bottom:12px}
+.search-wrap input{padding-left:42px}
+.search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{
+min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);
+background:var(--chip);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.chip.cnt{font-weight:900}
+.list-meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 2px 10px}
+.list-meta{color:var(--muted);font-size:13px;margin:0}
+.toggle-all{
+flex:0 0 auto;min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);
+background:var(--chip);color:var(--brand);font:inherit;font-size:13.5px;font-weight:900;cursor:pointer;
+}
+.toggle-all:disabled{opacity:.4;cursor:default}
+.brands{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+@media (min-width:760px){.brands{grid-template-columns:1fr 1fr}}
+.brand{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.brand.has-selected{border-color:var(--brand)}
+.brand-head{
+width:100%;display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;
+border:none;background:var(--sel-bg);color:var(--ink);font:inherit;cursor:pointer;text-align:left;
+}
+.brand-head:active{background:var(--brand-soft)}
+.brand-name{flex:1 1 auto;min-width:0;font-size:16.5px;font-weight:900;line-height:1.35}
+.brand-count{color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
+.brand-badge{
+display:none;background:var(--brand);color:var(--brand-ink);font-size:12.5px;font-weight:900;
+border-radius:999px;padding:3px 10px;white-space:nowrap;
+}
+.brand.has-selected .brand-badge{display:inline-block}
+.brand-chev{flex:0 0 auto;color:var(--brand);transition:transform .18s ease}
+.brand.open .brand-chev{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.brand-chev{transition:none}}
+.brand-body{padding:2px 8px 6px}
+.brand-body[hidden]{display:none}
+.items{display:grid;grid-template-columns:1fr;gap:0}
+.item:last-child{border-bottom:none}
+.item{
+display:flex;align-items:center;gap:10px;padding:11px 8px;border-bottom:1px solid var(--line);
+border-radius:10px;
+}
+.item.selected{background:var(--sel-bg)}
+.item.info{flex:1 1 auto;min-width:0}
+.item.name{font-size:15.5px;font-weight:700;line-height:1.4}
+.item.spec{color:var(--muted);font-size:13px;margin-top:1px;line-height:1.45}
+.item.price{font-size:14px;font-weight:900;color:var(--brand);white-space:nowrap}
+.item.note{color:var(--accent);font-size:12.5px;font-weight:700;margin-top:1px}
+.item.sub{font-size:13px;font-weight:900;white-space:nowrap;display:none}
+.item.selected.sub{display:block}
+.stepper{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.stepper button{
+width:40px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);
+color:var(--ink);font-size:20px;font-weight:900;cursor:pointer;line-height:1;
+}
+.stepper button:active{background:var(--brand-soft)}
+.stepper button:disabled{opacity:.35}
+.stepper input{
+width:46px;height:44px;text-align:center;font:inherit;font-size:16px;font-weight:900;color:var(--ink);
+background:var(--input);border:1.5px solid var(--line);border-radius:10px;outline:none;padding:0;
+-moz-appearance:textfield;appearance:textfield;
+}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.stepper input:focus{border-color:var(--brand)}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:15px;line-height:1.7}
+.order-text{font-size:14.5px;background:var(--input)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn{
+min-height:52px;border-radius:14px;border:1.5px solid var(--brand);font:inherit;font-size:16px;
+font-weight:900;cursor:pointer;padding:10px 12px;text-align:center;text-decoration:none;
+display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.actions .btn.primary{grid-column:1/-1;font-size:17px}
+.actions .btn.copy{grid-column:1/-1}
+.btn.copy{background:var(--brand-soft);border-width:2px;color:var(--brand)}
+.btn:active{opacity:.85}
+.hint{color:var(--muted);font-size:13px;line-height:1.6;margin:10px 2px 0}
+.msg{display:none;border-radius:12px;padding:11px 13px;font-size:14.5px;font-weight:700;line-height:1.55;margin-top:12px}
+.msg.show{display:block}
+.msg.err{background:#fde3e3;color:#8c1d1d}
+.msg.ok{background:var(--brand-soft);color:var(--ok)}
+@media (prefers-color-scheme: dark){.msg.err{background:#3d1a1a;color:#ffb3b3}}
+.clear-row{display:flex;justify-content:flex-end;margin-top:14px}
+.clear-btn{
+min-height:40px;padding:8px 14px;border:none;background:none;color:var(--muted);
+font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:underline;
+}
+.foot{color:var(--muted);font-size:12.5px;line-height:1.7;padding:2px 4px 10px}
+/* sticky bottom bar */
+.bar{
+position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);
+border-top:1.5px solid var(--line);
+padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+}
+.bar-in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar-top{flex:0 0 auto}
+.bar-total{font-size:13.5px;font-weight:700;line-height:1.3;white-space:nowrap}
+.bar-total .amt{display:block;font-size:21px;font-weight:900;color:var(--brand)}
+.bar .actions{margin-top:0;flex:1 1 auto;max-width:620px;margin-left:auto;display:flex;gap:10px}
+.bar .actions .btn.primary{flex:1 1 auto}
+.bar .btn{min-height:52px}
+.toast{
+position:fixed;left:50%;transform:translate(-50%,8px);z-index:30;
+bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+width:min(952px,calc(100% - 28px));border-radius:14px;padding:13px 16px;
+font-size:15.5px;font-weight:900;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.22);
+opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;
+}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast.err{background:#b3261e;color:#ffffff}
+.toast.ok{background:var(--brand);color:var(--brand-ink)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media (max-width:560px){
+.fields{grid-template-columns:1fr}
+h1{font-size:25px}
+.item.name{font-size:15px}
+.stepper button{width:38px}
+.stepper input{width:42px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>飲品訂購表</h1>
+<p class="lede">填好姓名，揀貨品同箱數，撳<b>「WhatsApp 分享訂單」</b>就會直接開 WhatsApp 同阿力嘅對話，訂單已經寫好，撳寄出就得。開唔到嘅，可以撳<b>「複製訂單」</b>自己貼。</p>
+
+<section class="card" aria-labelledby="s1">
+<h2 class="step" id="s1"><span class="n">1</span>你嘅資料</h2>
+<div class="fields">
+<div class="field">
+<label for="f-name">姓名</label>
+<input id="f-name" type="text" autocomplete="name" placeholder="例：陳大文">
+</div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="s2">
+<h2 class="step" id="s2"><span class="n">2</span>揀貨品同箱數</h2>
+<p class="hint" style="margin:0 0 12px">貨品按牌子收起，㩒牌子名就展開入面嘅小項，再㩒一次收返埋。亦可以直接搜尋貨品名。</p>
+<div class="search-wrap">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+<input id="search" type="text" placeholder="搜尋貨品，例：檸檬茶、寶礦力、可樂…" aria-label="搜尋貨品">
+</div>
+<div class="chips" id="chips" role="group" aria-label="分類"></div>
+<div class="list-meta-row">
+<p class="list-meta" id="list-meta"></p>
+<button type="button" class="toggle-all" id="toggle-all">全部展開</button>
+</div>
+<div class="brands" id="brands"></div>
+<div class="empty" id="empty" hidden>搵唔到呢樣貨品，試下打短啲，例：「檸檬」「咖啡」「水」。</div>
+<div class="clear-row">
+<button type="button" class="clear-btn" id="clear-btn">清除全部已揀貨品</button>
+</div>
+</section>
+
+<section class="card" aria-labelledby="s3" id="order-section">
+<h2 class="step" id="s3"><span class="n">3</span>訂單內容</h2>
+<textarea class="order-text" id="order-text" rows="9" readonly aria-label="訂單內容"></textarea>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+<div class="actions">
+<a class="btn primary" id="wa-btn" href="https://wa.me/?text=" target="_blank" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>WhatsApp 分享訂單</a>
+<button type="button" class="btn copy" id="copy-btn">複製訂單</button>
+</div>
+<p class="hint">撳「WhatsApp 分享訂單」會開 WhatsApp，請自己揀阿力做聯絡人；訂單內容已經填好，檢查一次再撳寄出就完成。如果開唔到 WhatsApp，撳「複製訂單」自己貼去 WhatsApp。金額按葵康 2026 年 9 月價單標示價計算，買送優惠未扣除，最終以當日報價為準。</p>
+</section>
+
+<p class="foot">貨品同價錢跟葵康（香港）有限公司 2026 年 9 月價單；價錢如有變動，以當日報價為準。部分系列不設退換，詳情問阿力。</p>
+</main>
+
+<div class="bar">
+<div class="bar-in">
+<div class="bar-top">
+<div class="bar-total"><span id="bar-boxes">0 箱</span><span class="amt" id="bar-amt">$0</span></div>
+</div>
+<div class="actions">
+<a class="btn primary" id="wa-btn2" href="https://wa.me/?text=" target="_blank" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>WhatsApp 分享訂單</a>
+<button type="button" class="btn copy" id="copy-btn2">複製訂單</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+<script>
+"use strict";
+/* 資料來源：葵康（香港）有限公司 2026 年 9 月價單（用戶上傳 PDF）。
+每組：[分類, 名稱前綴, 規格, 每箱單價, 備註, "口味|口味|…"] */
+var SECTIONS = [
+/* 維他・陽光 */
+["維他・陽光","維他紙包 ","24 × 250ml",58,"","檸檬茶|錫蘭檸檬茶|菊花茶|鴨屎香檸檬茶|低糖檸檬茶|黑加侖子汁|零糖檸檬茶|芒果汁|石榴汁|竹蔗茅根|蘋果汁|蘋果綠茶|冷泡無糖烏龍|冷泡無糖鐵觀音|冷泡無糖香片"],
+["維他・陽光","維他紙包 ","24 × 250ml",85,"","高鈣原味豆奶|高鈣燕麥豆奶"],
+["維他・陽光","維他紙包 ","24 × 250ml",68,"","維他奶|麥精"],
+["維他・陽光","維他紙包 ","24 × 250ml",78,"","朱古力奶|港式奶茶"],
+["維他・陽光","維他紙包 ","24 × 330ml",93,"","大檸檬茶|大菊花茶|大維他奶|大麥精"],
+["維他・陽光","","24 × 250ml",48,"","陽光小檸檬茶"],
+["維他・陽光","","24 × 250ml",58,"","陽光小蜜瓜豆奶"],
+["維他・陽光","","24 × 330ml",90,"","陽光大檸檬茶|陽光大蜜瓜豆奶"],
+["維他・陽光","維他支裝 ","24 × 500ml",103,"","檸檬茶|菊花茶"],
+["維他・陽光","維他支裝 ","24 × 480ml",103,"","維他奶|麥精"],
+["維他・陽光","維他支裝 ","規格待確認",103,"價單未列明規格","無糖香片|蘋果綠茶"],
+["維他・陽光","維他支裝 ","24 × 480ml",128,"","港式奶茶"],
+["維他・陽光","維他罐裝 ","24 × 310ml",75,"","氣泡檸檬茶（高罐裝）"],
+["維他・陽光","","24 × 310ml",75,"","王老吉罐裝涼茶"],
+["維他・陽光","","15 × 500ml",75,"","王老吉支裝涼茶"],
+["維他・陽光","清熱酷 ","24 × 350ml",162,"","綠涼茶|草本檸檬|百花菊"],
+
+/* 茶飲・涼茶 */
+["茶飲・涼茶","板町罐裝 ","24 × 310ml",69,"","碧螺春綠茶|無糖烏龍茶|菊花茶|仙草爽|柑桔檸檬"],
+["茶飲・涼茶","板町罐裝 ","24 × 310ml",88,"","椰汁"],
+["茶飲・涼茶","板町罐裝 ","24 × 310ml",108,"","紅豆冰|白桃醋|青梅醋"],
+["茶飲・涼茶","板町支裝 ","20 × 800ml",119,"買5箱送1箱／單箱$105","無糖烏龍茶|大支裝麥茶"],
+["茶飲・涼茶","板町支裝 ","24 × 500ml",119,"買5箱送1箱／單箱$105","無糖順纖烏龍茶|小支裝麥茶|柑桔檸檬"],
+["茶飲・涼茶","板町支裝 ","25 × 450ml",98,"","豆漿|豆漿（無糖）"],
+["茶飲・涼茶","板町支裝 ","24 × 425ml",115,"","椰汁"],
+["茶飲・涼茶","板町支裝 ","24 × 350ml",98,"","100%椰青水"],
+["茶飲・涼茶","農夫山泉 ","15 × 500ml",80,"","東方樹葉黑烏龍茶（無糖）|東方樹葉青柑普洱（無糖）|東方樹葉菊花普洱（無糖）|東方樹葉茉莉花茶（無糖）|東方樹葉烏龍茶（無糖）|茶兀蜜桃烏龍茶"],
+["茶飲・涼茶","伊藤園支裝 ","24 × 500ml",118,"","原味綠茶|濃味綠茶"],
+["茶飲・涼茶","津路 ","24 × 500ml",118,"","烏龍茶"],
+["茶飲・涼茶","津路 ","12 × 900ml",108,"","烏龍茶"],
+["茶飲・涼茶","鴻福堂 ","24 × 500ml",95,"","夏枯草|雞骨草|蔘蜜|銀菊露|雪梨茶|枇杷蜜|百香果蜜|竹蔗茅根|五花茶|咸柑桔|咸青檸|無糖羅漢果|雪梨海底椰|竹蔗甘荀海底椰|豆漿"],
+["茶飲・涼茶","道地罐裝 ","24 × 340ml",105,"","蜂蜜綠茶"],
+["茶飲・涼茶","道地支裝 ","24 × 500ml",142,"","蜂蜜綠茶|蘋果綠茶|柑桔檸檬|極品纖。解茶|極品烏龍茶|極品解茶|極品解綠茶"],
+["茶飲・涼茶","道地支裝 ","24 × 500ml",148,"","巨蜂玉露|荔枝玉露"],
+
+/* 汽水 */
+["汽水","太古罐裝 ","24 × 330ml",78,"","ZERO PLUS（白色）|可口可樂|無糖可樂|芬達橙|芬達提子汁|玉泉忌廉|玉泉西柚|玉泉檸檬+C|雪碧|青檸有汽水"],
+["汽水","太古罐裝 ","24 × 330ml",85,"","玉泉梳打"],
+["汽水","太古Q版罐裝 ","24 × 200ml",78,"","可口可樂|無糖可樂|玉泉忌廉|芬達橙汁"],
+["汽水","太古Q版罐裝 ","24 × 200ml",85,"","玉泉湯力|玉泉干姜|玉泉梳打"],
+["汽水","太古膠樽 ","24 × 500ml",120,"","可口可樂|無糖可樂|玉泉忌廉|雪碧|芬達橙汁"],
+["汽水","太古膠樽 ","12 × 1.25L",112,"","可口可樂"],
+["汽水","太古膠樽 ","8 × 2L",112,"","可口可樂|雪碧"],
+["汽水","新奇士罐裝 ","24 × 330ml",72,"","OJ|橙汁|沙士|碧泉檸檬|碧泉蜜桃茶"],
+["汽水","","24 × 330ml",77,"","罐裝7 UP|百事可樂|百事（無糖）生可樂"],
+["汽水","楊協成罐裝 ","24 × 300ml",72,"","菊花茶|清涼爽|甘蔗水|馬蹄爽"],
+["汽水","","24 × 325ml",78,"玻璃支裝","泰象梳打水"],
+
+/* 咖啡・奶茶 */
+["咖啡・奶茶","雀巢罐裝 ","24 × 250ml",110,"","香滑咖啡|香濃咖啡"],
+["咖啡・奶茶","雀巢罐裝 ","24罐裝",110,"","歐陸咖啡|濃香焙煎咖啡|美式咖啡（無糖）"],
+["咖啡・奶茶","雀巢支裝 ","268ml × 15支",115,"","絲滑咖啡"],
+["咖啡・奶茶","雀巢 ","24 × 315ml",98,"","檸檬茶|冰極檸檬茶|冰極雪梨茶"],
+["咖啡・奶茶","伯朗罐裝 ","24 × 240ml",109,"","原味咖啡|藍山風味咖啡|醇黑咖啡（無糖）"],
+["咖啡・奶茶","伯朗支裝 ","24 × 330ml",136,"","藍山風味咖啡|特選咖啡|焦糖咖啡"],
+["咖啡・奶茶","Asahi Wonda支裝 ","370ml × 24",148,"","極深煎無糖黑咖啡|極深煎微糖咖啡|極濃厚牛奶咖啡"],
+["咖啡・奶茶","韋恩罐裝 ","24 × 320ml",114,"","咖啡（特濃）"],
+["咖啡・奶茶","星巴克支裝 ","15 × 270ml",105,"","拿鐵|馥芮白|美式"],
+["咖啡・奶茶","洪大媽罐裝 ","24 × 320g",100,"","珍珠奶茶|芋香珍珠奶茶"],
+
+/* 水 */
+["水","屈臣氏蒸餾水 ","35 × 280ml",75,"",""],
+["水","屈臣氏蒸餾水 ","24 × 430ml",65,"",""],
+["水","屈臣氏蒸餾水 ","24 × 800ml",70,"",""],
+["水","屈臣氏蒸餾水 ","12 × 1.8L",80,"",""],
+["水","飛雪礦物質水 ","24 × 500ml",65,"",""],
+["水","飛雪礦物質水 ","24 × 770ml",65,"",""],
+["水","飛雪礦物質水 ","12 × 1.5L",65,"",""],
+["水","清涼水迷你純淨水 ","35 × 370ml",65,"",""],
+["水","清涼水純淨水 ","24 × 750ml",50,"",""],
+["水","清涼水純淨水 ","12 × 1.5L",50,"",""],
+["水","維他蒸餾水 ","24 × 430ml",52,"",""],
+["水","維他蒸餾水 ","24 × 700ml",52,"",""],
+["水","維他蒸餾水 ","12 × 1.5L",52,"",""],
+
+/* 運動・能量 */
+["運動・能量","","20 × 800ml",128,"","沛力特電解"],
+["運動・能量","","24 × 340ml",103,"","罐裝寶礦力"],
+["運動・能量","","24 × 350ml",107,"","小支裝寶礦力"],
+["運動・能量","","24 × 500ml",152,"","支裝寶礦力"],
+["運動・能量","","12 × 900ml",130,"","支裝寶礦力"],
+["運動・能量","","12 × 1.5L",173,"","大支裝寶礦力"],
+["運動・能量","","24 × 490ml",95,"","大綠力原味"],
+["運動・能量","","50 × 100ml",290,"","小力保健"],
+["運動・能量","","40 × 150ml",290,"","大力保健"],
+["運動・能量","佳得樂支裝 ","15 × 600ml",131,"","檸檬味|橙味|藍莓味"],
+["運動・能量","","24 × 250ml",230,"","高罐紅牛原味"],
+["運動・能量","","24 × 250ml",95,"","金罐紅牛原味"],
+["運動・能量","","24 × 500ml",130,"","東鵬特飲"],
+
+/* 果汁・豆漿・椰子 */
+["果汁・豆漿・椰子","三得利罐裝 ","24 × 325ml",110,"","葡萄適原味|葡萄適橙味"],
+["果汁・豆漿・椰子","","24 × 350ml",128,"","支裝原味利賓納"],
+["果汁・豆漿・椰子","","24 × 300ml",94,"","錫袋原味利賓納"],
+["果汁・豆漿・椰子","","24 × 500ml",145,"","支裝CC檸檬水"],
+["果汁・豆漿・椰子","Malee盒裝 ","12 × 1L",228,"","大椰青水"],
+["果汁・豆漿・椰子","","24 × 350ml",142,"","IF 100%椰青水"],
+["果汁・豆漿・椰子","美粒果支裝 ","24 × 420ml",136,"","果粒橙|蘆薈粒青提"],
+["果汁・豆漿・椰子","大和豆漿 ","24 × 408ml",125,"","原味豆漿|低糖豆漿|黑豆漿"],
+
+/* 康師傅 */
+["康師傅","康師傅紙包 ","24 × 250ml",39,"","冰紅茶|冰綠茶|水蜜桃|冰糖雪梨"],
+["康師傅","康師傅罐裝 ","24 × 310ml",65,"買任何康師傅罐裝10箱送1箱","冰紅茶|水蜜桃|酸梅湯|冰糖雪梨"],
+["康師傅","康師傅支裝 ","15 × 500ml",50,"買6箱送1箱／單箱$45","酸梅湯|冰糖雪梨|水蜜桃|青提綠茶|茉莉清茶（低糖）|冰紅茶熱帶水果|蜂蜜柚子|蜜桃烏龍茶|竹蔗馬蹄|每日C PLUS橙味|青梅綠茶|茉莉龍井（無糖）"],
+["康師傅","康師傅支裝 ","24 × 500ml",75,"買6箱送1箱／單箱$70","冰紅茶|蜂蜜綠茶"],
+["康師傅","康師傅 ","12 × 1L",60,"","1公升冰紅茶|1公升酸梅湯"],
+["康師傅","康師傅 ","6 × 2L",47,"","2公升蜂蜜綠茶|2公升冰紅茶"]
+];
+
+/* 牌子名：小項收喺牌子入面，㩒牌子先展開 */
+var BRAND_RULES = [
+["維他蒸餾水","維他蒸餾水"],["維他","維他"],["陽光","陽光"],["王老吉","王老吉"],
+["清熱酷","清熱酷"],["板町","板町"],["農夫山泉","農夫山泉"],["伊藤園","伊藤園"],
+["津路","津路"],["鴻福堂","鴻福堂"],["道地","道地"],["太古","太古"],
+["新奇士","新奇士"],["楊協成","楊協成"],["泰象","泰象"],["雀巢","雀巢"],
+["伯朗","伯朗"],["Asahi Wonda","Asahi Wonda"],["韋恩","韋恩"],["星巴克","星巴克"],
+["洪大媽","洪大媽"],["屈臣氏","屈臣氏"],["飛雪","飛雪"],["清涼水","清涼水"],
+["沛力特","沛力特"],["大綠力","大綠力"],["佳得樂","佳得樂"],["東鵬特飲","東鵬特飲"],
+["三得利","三得利"],["Malee","Malee"],["IF ","IF"],["美粒果","美粒果"],
+["大和","大和"],["康師傅","康師傅"]
+];
+var BRAND_CONTAINS = [
+["7 UP","7 UP"],["百事","百事"],["寶礦力","寶礦力"],["力保健","力保健"],
+["紅牛","紅牛"],["利賓納","利賓納"],["CC檸檬水","CC檸檬水"]
+];
+function brandOf(name, cat){
+for (var i = 0; i < BRAND_RULES.length; i++){
+if (name.indexOf(BRAND_RULES[i][0]) === 0) return BRAND_RULES[i][1];
+}
+for (var j = 0; j < BRAND_CONTAINS.length; j++){
+if (name.indexOf(BRAND_CONTAINS[j][0])!== -1) return BRAND_CONTAINS[j][1];
+}
+return cat;
+}
+
+var ITEMS = [];
+SECTIONS.forEach(function(s){
+var flavors = s[5]? s[5].split("|"): [""];
+flavors.forEach(function(f){
+var name = (s[1] + f).trim();
+ITEMS.push({
+cat: s[0],
+brand: brandOf(name, s[0]),
+name: name,
+spec: s[2],
+price: s[3],
+note: s[4]
+});
+});
+});
+
+/* 牌子次序跟價單出現次序（康師傅喺最後），但清涼水、維他、津路放最前 */
+var BRANDS = [];
+ITEMS.forEach(function(it, i){
+var g = null;
+for (var k = 0; k < BRANDS.length; k++){ if (BRANDS[k].name === it.brand){ g = BRANDS[k]; break;}}
+if (!g){ g = { name: it.brand, idx: []}; BRANDS.push(g);}
+g.idx.push(i);
+});
+var FRONT_BRANDS = ["清涼水", "維他", "維他蒸餾水", "津路"];
+BRANDS.sort(function(a, b){
+var ai = FRONT_BRANDS.indexOf(a.name), bi = FRONT_BRANDS.indexOf(b.name);
+if (ai === -1 && bi === -1) return 0;
+if (ai === -1) return 1;
+if (bi === -1) return -1;
+return ai - bi;
+});
+
+var CATS = ["全部"];
+ITEMS.forEach(function(it){ if (CATS.indexOf(it.cat) === -1) CATS.push(it.cat);});
+
+var qty = ITEMS.map(function(){ return 0;});
+var activeCat = "全部";
+var showSelectedOnly = false;
+var query = "";
+var openBrands = {}; /* 用戶㩒開嘅牌子；搜尋／睇已揀時自動展開 */
+
+var $ = function(id){ return document.getElementById(id);};
+var brandsEl = $("brands"), chipsEl = $("chips"), msgEl = $("msg");
+
+function money(n){ return "$" + n.toLocaleString("en-HK");}
+
+function totals(){
+var boxes = 0, amount = 0, kinds = 0;
+ITEMS.forEach(function(it, i){
+if (qty[i] > 0){ boxes += qty[i]; amount += qty[i] * it.price; kinds++;}
+});
+return { boxes: boxes, amount: amount, kinds: kinds};
+}
+
+/* 分類按鈕 */
+function renderChips(){
+chipsEl.innerHTML = "";
+CATS.forEach(function(c){
+var b = document.createElement("button");
+b.type = "button";
+b.className = "chip";
+b.textContent = c;
+b.setAttribute("aria-pressed", String(!showSelectedOnly && activeCat === c));
+b.addEventListener("click", function(){
+activeCat = c; showSelectedOnly = false;
+renderChips(); applyFilter();
+});
+chipsEl.appendChild(b);
+});
+var t = totals();
+var sb = document.createElement("button");
+sb.type = "button";
+sb.className = "chip";
+sb.innerHTML = "已揀 <span class=\"cnt\">" + t.kinds + " 款</span>";
+sb.setAttribute("aria-pressed", String(showSelectedOnly));
+sb.addEventListener("click", function(){
+showSelectedOnly =!showSelectedOnly;
+renderChips(); applyFilter();
+});
+chipsEl.appendChild(sb);
+}
+
+/* 貨品列表：按牌子分組，小項預設隱藏，㩒牌子名展開 */
+var rowEls = [];
+var brandEls = {};
+var visibleBrands = [];
+function renderItems(){
+brandsEl.innerHTML = "";
+rowEls = new Array(ITEMS.length);
+brandEls = {};
+BRANDS.forEach(function(g, gi){
+var wrap = document.createElement("div");
+wrap.className = "brand";
+
+var head = document.createElement("button");
+head.type = "button";
+head.className = "brand-head";
+head.setAttribute("aria-expanded", "false");
+head.setAttribute("aria-controls", "brand-body-" + gi);
+var bname = document.createElement("span");
+bname.className = "brand-name";
+bname.textContent = g.name;
+var badge = document.createElement("span");
+badge.className = "brand-badge";
+var count = document.createElement("span");
+count.className = "brand-count";
+count.textContent = g.idx.length + " 款";
+var chev = document.createElement("span");
+chev.className = "brand-chev";
+chev.setAttribute("aria-hidden", "true");
+chev.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>';
+head.appendChild(bname);
+head.appendChild(badge);
+head.appendChild(count);
+head.appendChild(chev);
+head.addEventListener("click", function(){
+openBrands[g.name] = !openBrands[g.name];
+applyFilter();
+});
+
+var body = document.createElement("div");
+body.className = "brand-body";
+body.id = "brand-body-" + gi;
+body.hidden = true;
+var itemsDiv = document.createElement("div");
+itemsDiv.className = "items";
+body.appendChild(itemsDiv);
+
+g.idx.forEach(function(i){
+var it = ITEMS[i];
+var row = document.createElement("div");
+row.className = "item";
+
+var info = document.createElement("div");
+info.className = "info";
+var name = document.createElement("div");
+name.className = "name";
+name.textContent = it.name;
+var spec = document.createElement("div");
+spec.className = "spec";
+spec.appendChild(document.createTextNode(it.spec + " · "));
+var price = document.createElement("span");
+price.className = "price";
+price.textContent = money(it.price) + "／箱";
+spec.appendChild(price);
+info.appendChild(name);
+info.appendChild(spec);
+if (it.note){
+var note = document.createElement("div");
+note.className = "note";
+note.textContent = it.note;
+info.appendChild(note);
+}
+
+var sub = document.createElement("div");
+sub.className = "sub";
+
+var stepper = document.createElement("div");
+stepper.className = "stepper";
+var minus = document.createElement("button");
+minus.type = "button"; minus.textContent = "−";
+minus.setAttribute("aria-label", "減少 " + it.name);
+var input = document.createElement("input");
+input.type = "number"; input.min = "0"; input.max = "999";
+input.inputMode = "numeric"; input.value = "0";
+input.setAttribute("aria-label", it.name + " 箱數");
+var plus = document.createElement("button");
+plus.type = "button"; plus.textContent = "+";
+plus.setAttribute("aria-label", "增加 " + it.name);
+
+minus.addEventListener("click", function(){ setQty(i, qty[i] - 1);});
+plus.addEventListener("click", function(){ setQty(i, qty[i] + 1);});
+input.addEventListener("input", function(){
+var v = parseInt(input.value, 10);
+setQty(i, isNaN(v)? 0: v, true);
+});
+input.addEventListener("blur", function(){ input.value = String(qty[i]);});
+
+stepper.appendChild(minus);
+stepper.appendChild(input);
+stepper.appendChild(plus);
+row.appendChild(info);
+row.appendChild(sub);
+row.appendChild(stepper);
+itemsDiv.appendChild(row);
+rowEls[i] = { row: row, input: input, minus: minus, sub: sub};
+});
+
+wrap.appendChild(head);
+wrap.appendChild(body);
+brandsEl.appendChild(wrap);
+brandEls[g.name] = { wrap: wrap, head: head, body: body, badge: badge};
+});
+}
+
+/* 牌子收起時都睇到入面揀咗幾多 */
+function updateBrandBadges(){
+BRANDS.forEach(function(g){
+var kinds = 0, boxes = 0;
+g.idx.forEach(function(i){ if (qty[i] > 0){ kinds++; boxes += qty[i];}});
+var el = brandEls[g.name];
+if (!el) return;
+el.wrap.classList.toggle("has-selected", kinds > 0);
+el.badge.textContent = kinds > 0? "已揀 " + kinds + " 款 · " + boxes + " 箱": "";
+});
+}
+
+function setQty(i, v, fromInput){
+v = Math.max(0, Math.min(999, Math.floor(v) || 0));
+qty[i] = v;
+var r = rowEls[i];
+if (!fromInput) r.input.value = String(v);
+r.row.classList.toggle("selected", v > 0);
+r.minus.disabled = v === 0;
+r.sub.textContent = v > 0? money(v * ITEMS[i].price): "";
+if (showSelectedOnly && v === 0) applyFilter();
+updateSummary();
+}
+
+function matches(it, i){
+if (showSelectedOnly && qty[i] === 0) return false;
+if (!showSelectedOnly && activeCat!== "全部" && it.cat!== activeCat) return false;
+if (query){
+var hay = (it.brand + " " + it.name + " " + it.spec + " " + it.cat).toLowerCase();
+var parts = query.toLowerCase().split(/\s+/).filter(Boolean);
+for (var k = 0; k < parts.length; k++){
+if (hay.indexOf(parts[k]) === -1) return false;
+}
+}
+return true;
+}
+
+function applyFilter(){
+var shown = 0, shownBrands = 0, allOpen = true;
+visibleBrands = [];
+BRANDS.forEach(function(g){
+var matched = 0;
+g.idx.forEach(function(i){
+var ok = matches(ITEMS[i], i);
+rowEls[i].row.style.display = ok? "": "none";
+if (ok) matched++;
+});
+shown += matched;
+var el = brandEls[g.name];
+el.wrap.style.display = matched > 0? "": "none";
+if (matched > 0){
+shownBrands++;
+visibleBrands.push(g.name);
+var open = !!(query || showSelectedOnly || openBrands[g.name]);
+el.body.hidden = !open;
+el.wrap.classList.toggle("open", open);
+el.head.setAttribute("aria-expanded", String(open));
+if (!openBrands[g.name]) allOpen = false;
+}
+});
+$("empty").hidden = shown > 0;
+if (showSelectedOnly && totals().kinds === 0){
+$("empty").hidden = false;
+$("empty").textContent = "你仲未揀任何貨品，撳「全部」或者揀個分類開始啦。";
+} else {
+$("empty").textContent = "搵唔到呢樣貨品，試下打短啲，例：「檸檬」「咖啡」「水」。";
+}
+if (query){
+$("list-meta").textContent = "搜尋到 " + shown + " 款（" + shownBrands + " 個牌子），已展開";
+} else if (showSelectedOnly){
+$("list-meta").textContent = "已揀 " + shown + " 款（" + shownBrands + " 個牌子）";
+} else {
+$("list-meta").textContent = shownBrands + " 個牌子 · " + shown + " 款，㩒牌子展開";
+}
+var toggle = $("toggle-all");
+toggle.disabled = !!(query || showSelectedOnly) || shownBrands === 0;
+toggle.textContent = (shownBrands > 0 && allOpen)? "全部收起": "全部展開";
+}
+
+function orderText(){
+var name = $("f-name").value.trim();
+var t = totals();
+var lines = [];
+lines.push("飲品訂單");
+lines.push("姓名：" + (name || "（未填）"));
+lines.push("——————————");
+var n = 0;
+ITEMS.forEach(function(it, i){
+if (qty[i] > 0){
+n++;
+lines.push(n + ". " + it.name + "（" + it.spec + "）— " + qty[i] + "箱 × " + money(it.price) + " = " + money(qty[i] * it.price));
+}
+});
+if (n === 0) lines.push("（未揀貨品）");
+lines.push("——————————");
+lines.push("總箱數：" + t.boxes + " 箱");
+lines.push("總金額：" + money(t.amount));
+lines.push("（金額按葵康2026年9月價單標示價計算，買送優惠未扣除，最終以當日報價為準）");
+return lines.join("\n");
+}
+
+function updateSummary(){
+var t = totals();
+$("bar-boxes").textContent = t.boxes + " 箱";
+$("bar-amt").textContent = money(t.amount);
+$("order-text").value = orderText();
+renderChips();
+updateBrandBadges();
+refreshLinks();
+}
+
+var toastTimer = null;
+function showMsg(text, kind){
+msgEl.textContent = text;
+msgEl.className = "msg show " + kind;
+var toast = $("toast");
+toast.textContent = text;
+toast.className = "toast show " + kind;
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function(){ toast.className = "toast " + kind; }, kind === "err"? 6000: 4500);
+}
+
+function validate(){
+var nameEl = $("f-name");
+nameEl.classList.remove("invalid");
+if (!nameEl.value.trim()){
+nameEl.classList.add("invalid");
+showMsg("⚠ 未填姓名，填好先寄得，咁阿力先知邊個訂。", "err");
+nameEl.scrollIntoView({ behavior: "smooth", block: "center"});
+return false;
+}
+if (totals().boxes === 0){
+showMsg("⚠ 未揀貨品，喺上面揀返想訂嘅飲品同箱數先啦。", "err");
+$("s2").scrollIntoView({ behavior: "smooth", block: "start"});
+return false;
+}
+return true;
+}
+
+var copyTimer = null;
+function copyOrder(){
+if (!validate()) return;
+var text = orderText();
+function done(){
+showMsg("✓ 已複製訂單，貼去 WhatsApp 分享訂單就得。", "ok");
+[$("copy-btn"), $("copy-btn2")].forEach(function(b){ b.textContent = "✓ 已複製";});
+clearTimeout(copyTimer);
+copyTimer = setTimeout(function(){
+[$("copy-btn"), $("copy-btn2")].forEach(function(b){ b.textContent = "複製訂單";});
+}, 2600);
+}
+function fallback(){
+var ta = $("order-text");
+ta.removeAttribute("readonly");
+ta.select();
+ta.setSelectionRange(0, ta.value.length);
+var ok = false;
+try { ok = document.execCommand("copy");} catch (e) { ok = false;}
+ta.setAttribute("readonly", "");
+if (ok) done();
+else showMsg("複製唔到，請長按上面嘅訂單內容手動複製。", "err");
+}
+if (navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, fallback);
+} else {
+fallback();
+}
+}
+
+function whatsappUrl(){
+return "https://wa.me/?text=" + encodeURIComponent(orderText());
+}
+function refreshLinks(){
+$("wa-btn").href = whatsappUrl();
+$("wa-btn2").href = whatsappUrl();
+}
+function whatsappClick(e){
+if (!validate()){ e.preventDefault(); return;}
+refreshLinks();
+showMsg("WhatsApp 開緊，請自己揀阿力做聯絡人，訂單已經填好，撳寄出就完成。如果冇開到，撳「複製訂單」自己貼去 WhatsApp 分享訂單都得。", "ok");
+}
+
+$("search").addEventListener("input", function(e){
+query = e.target.value.trim();
+applyFilter();
+});
+$("toggle-all").addEventListener("click", function(){
+var anyClosed = visibleBrands.some(function(b){ return !openBrands[b];});
+visibleBrands.forEach(function(b){ openBrands[b] = anyClosed;});
+applyFilter();
+});
+$("f-name").addEventListener("input", function(){
+this.classList.remove("invalid");
+$("order-text").value = orderText();
+refreshLinks();
+});
+$("copy-btn").addEventListener("click", copyOrder);
+$("copy-btn2").addEventListener("click", copyOrder);
+$("wa-btn").addEventListener("click", whatsappClick);
+$("wa-btn2").addEventListener("click", whatsappClick);
+
+var clearArmed = false, clearTimer = null;
+$("clear-btn").addEventListener("click", function(){
+if (totals().boxes === 0){ showMsg("而家冇已揀貨品，唔使清除。", "ok"); return;}
+if (!clearArmed){
+clearArmed = true;
+this.textContent = "再撳一次確認清除全部";
+clearTimer = setTimeout(function(){
+clearArmed = false;
+$("clear-btn").textContent = "清除全部已揀貨品";
+}, 3500);
+return;
+}
+clearTimeout(clearTimer);
+clearArmed = false;
+this.textContent = "清除全部已揀貨品";
+ITEMS.forEach(function(_, i){ if (qty[i] > 0) setQty(i, 0);});
+applyFilter();
+showMsg("已清除全部已揀貨品。", "ok");
+});
+
+renderItems();
+ITEMS.forEach(function(_, i){ rowEls[i].minus.disabled = true;});
+renderChips();
+applyFilter();
+updateSummary();
+</script>
+</body>
+</html>
