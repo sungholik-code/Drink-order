@@ -175,6 +175,17 @@ h1{font-size:25px}
 .stepper button{width:38px}
 .stepper input{width:42px}
 }
+
+.item .info{flex:1 1 auto;min-width:0}
+.item .name{font-size:15.5px;font-weight:700;line-height:1.4}
+.item .spec{color:var(--muted);font-size:13px;margin-top:1px;line-height:1.45}
+.item .price{font-size:14px;font-weight:900;color:var(--brand);white-space:nowrap}
+.item .note{color:var(--accent);font-size:12.5px;font-weight:700;margin-top:1px}
+.item .sub{font-size:13px;font-weight:900;white-space:nowrap;display:none}
+.item.selected .sub{display:block}
+.thumb{flex:0 0 auto;width:56px;height:56px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:11px;font-weight:700}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+@media (max-width:560px){.thumb{width:48px;height:48px}}
 </style>
 </head>
 <body>
@@ -467,6 +478,41 @@ chipsEl.appendChild(sb);
 var rowEls = [];
 var brandEls = {};
 var visibleBrands = [];
+
+/* 飲品相：搜尋核對後壓縮嵌入 images-0..3.js，展開先懶載入；冇相嘅款顯示佔位 */
+var NO_IMG = [23,32,46,48,52,53,57,59,74,123,173,209];
+var thumbEls = [];
+var chunkLoaded = {};
+function loadChunk(n){
+if (chunkLoaded[n]) return chunkLoaded[n];
+chunkLoaded[n] = new Promise(function(resolve){
+var sc = document.createElement("script");
+sc.src = "images-" + n + ".js";
+sc.onload = resolve; sc.onerror = resolve;
+document.head.appendChild(sc);
+});
+return chunkLoaded[n];
+}
+function fillThumb(el){
+var i = parseInt(el.getAttribute("data-idx"), 10);
+loadChunk(Math.floor(i / 56)).then(function(){
+var src = (window.__IMG || {})[i];
+if (!src){ el.textContent = "冇相"; return; }
+var img = document.createElement("img");
+img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+img.src = src;
+el.textContent = ""; el.appendChild(img);
+});
+}
+function watchThumbs(){
+if (!("IntersectionObserver" in window)){ thumbEls.forEach(fillThumb); return; }
+var io = new IntersectionObserver(function(entries){
+entries.forEach(function(e){
+if (e.isIntersecting){ io.unobserve(e.target); fillThumb(e.target); }
+});
+}, { rootMargin: "200px" });
+thumbEls.forEach(function(el){ io.observe(el); });
+}
 function renderItems(){
 brandsEl.innerHTML = "";
 rowEls = new Array(ITEMS.length);
@@ -562,6 +608,13 @@ input.addEventListener("blur", function(){ input.value = String(qty[i]);});
 stepper.appendChild(minus);
 stepper.appendChild(input);
 stepper.appendChild(plus);
+var thumb = document.createElement("div");
+thumb.className = "thumb";
+thumb.setAttribute("data-idx", String(i));
+thumb.setAttribute("aria-hidden", "true");
+if (NO_IMG.indexOf(i) !== -1){ thumb.textContent = "冇相"; }
+else { thumb.textContent = "…"; thumbEls.push(thumb); }
+row.appendChild(thumb);
 row.appendChild(info);
 row.appendChild(sub);
 row.appendChild(stepper);
@@ -797,6 +850,7 @@ showMsg("已清除全部已揀貨品。", "ok");
 });
 
 renderItems();
+watchThumbs();
 ITEMS.forEach(function(_, i){ rowEls[i].minus.disabled = true;});
 renderChips();
 applyFilter();
