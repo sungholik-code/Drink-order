@@ -219,7 +219,7 @@ h1{font-size:25px}
 <a class="btn primary" id="wa-btn" href="https://wa.me/?text=" target="_blank" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>WhatsApp 分享訂單</a>
 <button type="button" class="btn copy" id="copy-btn">複製訂單</button>
 </div>
-<p class="hint">撳「WhatsApp 分享訂單」會開 WhatsApp，請自己揀阿力做聯絡人；訂單內容已經填好，檢查一次再撳寄出就完成。如果開唔到 WhatsApp，撳「複製訂單」自己貼去 WhatsApp。金額按葵康 2026 年 9 月價單標示價計算，買送優惠未扣除，最終以當日報價為準。</p>
+<p class="hint">撳「WhatsApp 分享訂單」會開 WhatsApp，請自己揀阿力做聯絡人；訂單內容已經填好，檢查一次再撳寄出就完成。如果開唔到 WhatsApp，撳「複製訂單」自己貼去 WhatsApp。</p>
 </section>
 
 <p class="foot">貨品同價錢跟葵康（香港）有限公司 2026 年 9 月價單；價錢如有變動，以當日報價為準。部分系列不設退換，詳情問阿力。</p>
@@ -673,7 +673,6 @@ if (n === 0) lines.push("（未揀貨品）");
 lines.push("——————————");
 lines.push("總箱數：" + t.boxes + " 箱");
 lines.push("總金額：" + money(t.amount));
-lines.push("（金額按葵康2026年9月價單標示價計算，買送優惠未扣除，最終以當日報價為準）");
 return lines.join("\n");
 }
 
