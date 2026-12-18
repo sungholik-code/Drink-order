@@ -452,8 +452,17 @@ if (b.name === "康師傅") return -1;
 return (b.pop - a.pop) || (a.ord - b.ord);
 });
 
-var CATS = ["全部"];
-ITEMS.forEach(function(it){ if (CATS.indexOf(it.cat) === -1) CATS.push(it.cat);});
+/* 分類掣都按熱門排：「全部」行先，其餘按分類總箱數，康師傅最後 */
+var CAT_POP = {}, CAT_ORD = {};
+ITEMS.forEach(function(it){
+if (!(it.cat in CAT_POP)){ CAT_POP[it.cat] = 0; CAT_ORD[it.cat] = Object.keys(CAT_POP).length; }
+CAT_POP[it.cat] += it.pop;
+});
+var CATS = ["全部"].concat(Object.keys(CAT_POP).sort(function(a, b){
+if (a === "康師傅") return 1;
+if (b === "康師傅") return -1;
+return (CAT_POP[b] - CAT_POP[a]) || (CAT_ORD[a] - CAT_ORD[b]);
+}));
 
 var qty = ITEMS.map(function(){ return 0;});
 var activeCat = "全部";
