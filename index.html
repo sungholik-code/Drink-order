@@ -205,7 +205,7 @@ h1{font-size:25px}
 
 <section class="card" aria-labelledby="s2">
 <h2 class="step" id="s2"><span class="n">2</span>揀貨品同箱數</h2>
-<p class="hint" style="margin:0 0 12px">貨品按牌子收起，㩒牌子名就展開入面嘅小項，再㩒一次收返埋。亦可以直接搜尋貨品名。</p>
+<p class="hint" style="margin:0 0 12px">貨品按牌子收起，㩒牌子名就展開入面嘅小項，再㩒一次收返埋。常訂嘅熱門貨品排喺前面，亦可以直接搜尋貨品名。</p>
 <div class="search-wrap">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
 <input id="search" type="text" placeholder="搜尋貨品，例：檸檬茶、寶礦力、可樂…" aria-label="搜尋貨品">
@@ -407,21 +407,49 @@ note: s[4]
 });
 });
 
-/* 牌子次序跟價單出現次序（康師傅喺最後），但清涼水、維他、津路放最前 */
+/* 熱門次序：按 2026 年 9–12 月 9 張訂單嘅箱數，訂得多排前、少訂排後；
+牌子按總箱數排，牌子入面嘅貨品都按箱數排；冇訂過嘅跟返價單次序，康師傅照舊排最後 */
+var POPULARITY = {
+"清涼水純淨水|24 × 750ml": 114,
+"維他蒸餾水|24 × 700ml": 22,
+"津路 烏龍茶|24 × 500ml": 11,
+"飛雪礦物質水|24 × 770ml": 10,
+"伊藤園支裝 原味綠茶|24 × 500ml": 8,
+"屈臣氏蒸餾水|12 × 1.8L": 6,
+"板町支裝 無糖烏龍茶|20 × 800ml": 5,
+"維他紙包 大檸檬茶|24 × 330ml": 4,
+"飛雪礦物質水|12 × 1.5L": 3,
+"雀巢罐裝 香滑咖啡|24 × 250ml": 3,
+"雀巢罐裝 美式咖啡（無糖）|24罐裝": 2,
+"王老吉罐裝涼茶|24 × 310ml": 2,
+"支裝寶礦力|24 × 500ml": 2,
+"佳得樂支裝 橙味|15 × 600ml": 2,
+"維他紙包 鴨屎香檸檬茶|24 × 250ml": 1,
+"罐裝寶礦力|24 × 340ml": 1,
+"太古Q版罐裝 玉泉干姜|24 × 200ml": 1,
+"太古罐裝 玉泉梳打|24 × 330ml": 1,
+"道地支裝 蜂蜜綠茶|24 × 500ml": 1,
+"Asahi Wonda支裝 極深煎微糖咖啡|370ml × 24": 1,
+"Asahi Wonda支裝 極深煎無糖黑咖啡|370ml × 24": 1,
+"農夫山泉 東方樹葉菊花普洱（無糖）|15 × 500ml": 1,
+"農夫山泉 東方樹葉烏龍茶（無糖）|15 × 500ml": 1
+};
+ITEMS.forEach(function(it){ it.pop = POPULARITY[it.name + "|" + it.spec] || 0; });
 var BRANDS = [];
 ITEMS.forEach(function(it, i){
 var g = null;
 for (var k = 0; k < BRANDS.length; k++){ if (BRANDS[k].name === it.brand){ g = BRANDS[k]; break;}}
-if (!g){ g = { name: it.brand, idx: []}; BRANDS.push(g);}
+if (!g){ g = { name: it.brand, idx: [], ord: BRANDS.length, pop: 0}; BRANDS.push(g);}
 g.idx.push(i);
+g.pop += it.pop;
 });
-var FRONT_BRANDS = ["清涼水", "維他", "維他蒸餾水", "津路"];
+BRANDS.forEach(function(g){
+g.idx.sort(function(a, b){ return (ITEMS[b].pop - ITEMS[a].pop) || (a - b); });
+});
 BRANDS.sort(function(a, b){
-var ai = FRONT_BRANDS.indexOf(a.name), bi = FRONT_BRANDS.indexOf(b.name);
-if (ai === -1 && bi === -1) return 0;
-if (ai === -1) return 1;
-if (bi === -1) return -1;
-return ai - bi;
+if (a.name === "康師傅") return 1;
+if (b.name === "康師傅") return -1;
+return (b.pop - a.pop) || (a.ord - b.ord);
 });
 
 var CATS = ["全部"];
