@@ -708,11 +708,22 @@ toggle.disabled = !!(query || showSelectedOnly) || shownBrands === 0;
 toggle.textContent = (shownBrands > 0 && allOpen)? "全部收起": "全部展開";
 }
 
+function orderDateText(){
+var parts = new Intl.DateTimeFormat("zh-HK", {
+timeZone: "Asia/Hong_Kong",
+year: "numeric", month: "numeric", day: "numeric", weekday: "long"
+}).formatToParts(new Date());
+var values = {};
+parts.forEach(function(part){ values[part.type] = part.value;});
+return values.year + "年" + values.month + "月" + values.day + "日（" + values.weekday + "）";
+}
+
 function orderText(){
 var name = $("f-name").value.trim();
 var t = totals();
 var lines = [];
 lines.push("飲品訂單");
+lines.push("日期：" + orderDateText());
 lines.push("姓名：" + (name || "（未填）"));
 lines.push("——————————");
 var n = 0;
